@@ -28,6 +28,7 @@ import {
   Edit3,
   X,
   Check,
+  Mic,
 } from 'lucide-react';
 
 export default function AdminConsolePage() {
@@ -1012,7 +1013,7 @@ export default function AdminConsolePage() {
                           </td>
                           <td className="py-3">
                             <span className="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold">
-                              {lic.planId === 'vlabs_1yr' ? '1 Year' : lic.planId === 'vlabs_2yr' ? '2 Years' : '5 Years'}
+                              {lic.planId === 'vlabs_1yr' ? '1 Year' : lic.planId === 'vlabs_2yr' ? '2+2 Years' : '5 Years'}
                             </span>
                           </td>
                           <td className="py-3 text-slate-300 text-[11px]">
@@ -1541,7 +1542,7 @@ export default function AdminConsolePage() {
                           </td>
                           <td className="py-3">
                             <span className="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold">
-                              {lic.planId === 'vlabs_1yr' ? '1 Year' : lic.planId === 'vlabs_2yr' ? '2 Years' : '5 Years'}
+                              {lic.planId === 'vlabs_1yr' ? '1 Year' : lic.planId === 'vlabs_2yr' ? '2+2 Years' : '5 Years'}
                             </span>
                           </td>
                           <td className="py-3 text-slate-300 text-[11px]">

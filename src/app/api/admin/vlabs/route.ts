@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
     }
 
     const licences = dbStore.getVlabsLicences();
-    const profiles = dbStore.getProfiles();
+    const profiles = dbStore.getAllProfiles();
     const settings = dbStore.getVlabsSettings();
     const orders = dbStore.getPayUOrders();
 

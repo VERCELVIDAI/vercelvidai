@@ -1269,10 +1269,10 @@ export default function PricingPage() {
     },
     {
       id: 'vlabs_2yr',
-      title: '2 YEAR LICENCE',
-      subtitle: '₹1,999 / mo equivalent • Billed ₹47,976',
+      title: '2+2 YEAR LICENCE',
+      subtitle: 'Pay 2 Years • Get 2 Years FREE • Total 48 Months',
       category: 'vlabs',
-      discountBadge: '24 MONTHS',
+      discountBadge: '2 YEARS FREE',
       bestValueBadge: 'MOST POPULAR',
       isRecommended: true,
       usdPriceAnnual: 576,
@@ -1282,13 +1282,14 @@ export default function PricingPage() {
       creditsMonthly: 0,
       creditsLabel: 'Priority Audio Production Suite',
       creditsLines: [
-        '24-Month Long-Term Licence',
+        '48-Month (2+2) Long-Term Licence',
+        'Pay for 2 Years, Get 2 Years FREE',
         'All 1-Year Plan Features Included',
         'Priority Generation Queue (Zero Wait)',
         'Priority Technical & Engineer Support',
       ],
-      fixedCreditsNote: 'Most Popular: Customer pays ₹47,976 for 2 full years. No recurring charges.',
-      ctaText: 'Get 2 Years Licence',
+      fixedCreditsNote: 'Most Popular: Pay ₹47,976 for 2 years and receive 2 years FREE — 48 months total. No recurring charges.',
+      ctaText: 'Get 2+2 Years Licence',
       freeGensBox: {
         header: 'PRIORITY CLUSTER',
         items: [
@@ -1301,7 +1302,7 @@ export default function PricingPage() {
         header: 'PRODUCTION GRADE',
         items: [
           { name: 'All 1-Year plan features', unlimitedBadge: 'Included', included: true },
-          { name: 'Long-term 2-Year Access', unlimitedBadge: '₹1,999/mo', included: true },
+          { name: '2+2 Years Access (2 free)', unlimitedBadge: '₹999/mo', included: true },
           { name: 'Priority Technical Support', unlimitedBadge: 'Priority', included: true },
         ],
         extraCount: 2,
@@ -1311,7 +1312,7 @@ export default function PricingPage() {
         ],
       },
       bottomChecklist: [
-        { text: '24-month licence', included: true },
+        { text: '48-month (2+2) licence — 2 years free', included: true },
         { text: 'All 1-year plan features', included: true },
         { text: 'Long-term access', included: true },
         { text: 'Priority generation queue where available', included: true, badge: 'ZERO WAIT', badgeColor: 'bg-emerald-600 text-white font-black' },
@@ -1883,7 +1884,7 @@ export default function PricingPage() {
                     <ul className={`space-y-1 text-[11px] pl-1 ${theme.creditTextColor || (isDark ? 'text-slate-300' : 'text-[#667085]')}`}>
                       {plan.creditsLines.map((line, idx) => (
                         <li key={idx} className="flex items-start gap-1.5">
-                          <span className="opacity-60">•</span>
+                          <Check className="w-3.5 h-3.5 shrink-0 text-[#10B981] mt-0.5" />
                           <span>{line}</span>
                         </li>
                       ))}
@@ -1995,11 +1996,11 @@ export default function PricingPage() {
                             ₹{plan.inrPriceAnnual.toLocaleString('en-IN')}
                           </span>
                           <span className="text-xs font-bold text-emerald-400">
-                            {plan.id === 'vlabs_1yr' ? '/ Yearly Licence' : plan.id === 'vlabs_2yr' ? '/ 2 Years' : '/ 5 Years'}
+                            {plan.id === 'vlabs_1yr' ? '/ Yearly Licence' : plan.id === 'vlabs_2yr' ? '/ 2+2 Years' : '/ 5 Years'}
                           </span>
                         </div>
                         <span className="text-xs text-slate-400 mt-1 font-mono">
-                          {plan.id === 'vlabs_1yr' ? '₹2,999 / month equivalent' : plan.id === 'vlabs_2yr' ? '₹1,999 / month equivalent' : '₹1,799 / month equivalent'}
+                          {plan.id === 'vlabs_1yr' ? '₹2,999 / month equivalent' : plan.id === 'vlabs_2yr' ? '₹999 / month equivalent (2 yrs free)' : '₹1,799 / month equivalent'}
                         </span>
                       </div>
                     ) : (

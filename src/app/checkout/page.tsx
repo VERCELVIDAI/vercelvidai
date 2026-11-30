@@ -308,13 +308,13 @@ function CheckoutContent() {
           intervalLabel: '1 Year Licence (₹2,999/mo equivalent • Total ₹35,988)',
         },
         vlabs_2yr: {
-          name: 'Fluvia vLabs — 2 Years Licence (Most Popular)',
+          name: 'Fluvia vLabs — 2+2 Years Licence (Most Popular)',
           monthly: 47976,
           annualPerMo: 1999,
           fixedTotal: 47976,
           credits: 0,
-          desc: '24-Month high-value licence with priority generation queue, commercial agency rights & all enabled vLabs modules.',
-          intervalLabel: '2 Years Licence (₹1,999/mo equivalent • Total ₹47,976)',
+          desc: '48-Month (2+2) high-value licence: pay for 2 years, get 2 years FREE. Includes priority generation queue, commercial agency rights & all enabled vLabs modules.',
+          intervalLabel: '2+2 Years Licence (Pay 2 Years • Get 2 Years FREE • Total 48 Months • ₹47,976)',
         },
         vlabs_5yr: {
           name: 'Fluvia vLabs — 5 Years Licence',

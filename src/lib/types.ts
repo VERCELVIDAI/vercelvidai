@@ -654,7 +654,7 @@ export interface VlabsLicence {
   expirationDate: string;
   status: VlabsLicenceStatus;
   paymentStatus: 'success' | 'pending' | 'failed';
-  durationMonths: 12 | 24 | 60;
+  durationMonths: 12 | 24 | 48 | 60;
   productAccess: string[];
   autoRenew: false;
   metadata?: Record<string, any>;

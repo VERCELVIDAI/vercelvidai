@@ -458,7 +458,7 @@ export async function createPayUPaymentOrder(
         productInfo = 'Fluvia vLabs — AI Voice Production 1 Year Licence (12 Months)';
       } else if (params.itemPlanOrPackId === 'vlabs_2yr') {
         basePriceInr = 47976;
-        productInfo = 'Fluvia vLabs — AI Voice Production 2 Years Licence (24 Months)';
+        productInfo = 'Fluvia vLabs — AI Voice Production 2+2 Years Licence (48 Months, 2 Years Free)';
       } else if (params.itemPlanOrPackId === 'vlabs_5yr') {
         basePriceInr = 107940;
         productInfo = 'Fluvia vLabs — AI Voice Production 5 Years Licence (60 Months)';
@@ -957,8 +957,8 @@ export async function fulfillPayUPayment(
 
     // 1.3b. If order is for Fluvia vLabs Licence, activate the licence server-side
     if (order.itemPlanOrPackId.startsWith('vlabs_')) {
-      let durationMonths: 12 | 24 | 60 = 12;
-      if (order.itemPlanOrPackId === 'vlabs_2yr') durationMonths = 24;
+      let durationMonths: 12 | 24 | 48 | 60 = 12;
+      if (order.itemPlanOrPackId === 'vlabs_2yr') durationMonths = 48;
       if (order.itemPlanOrPackId === 'vlabs_5yr') durationMonths = 60;
 
       const actDate = new Date();

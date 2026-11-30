@@ -80,12 +80,12 @@ export class VlabsAiProviderService {
 
         const audioStream = await client.textToSpeech.convert(elevenVoiceId, {
           text,
-          model_id: options.model || 'eleven_multilingual_v2',
-          voice_settings: {
+          modelId: options.model || 'eleven_multilingual_v2',
+          voiceSettings: {
             stability: options.stability ?? 0.75,
-            similarity_boost: options.similarity ?? 0.85,
+            similarityBoost: options.similarity ?? 0.85,
             style: options.style ?? 0.2,
-            use_speaker_boost: true,
+            useSpeakerBoost: true,
           },
         });
 
