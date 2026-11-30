@@ -73,6 +73,7 @@ interface PlanCardData {
   fixedCreditsNote: string;
   ctaText: string;
   couponTag?: string;
+  offerValidTill?: string;
   freeGensBox: {
     header: string;
     items: FreeGenItem[];
@@ -1271,6 +1272,7 @@ export default function PricingPage() {
       id: 'vlabs_2yr',
       title: '2+2 YEAR LICENCE',
       subtitle: 'Pay 2 Years • Get 2 Years FREE • Total 48 Months',
+      offerValidTill: 'Offer valid till 31 Dec 2026',
       category: 'vlabs',
       discountBadge: '2 YEARS FREE',
       bestValueBadge: 'MOST POPULAR',
@@ -1869,6 +1871,18 @@ export default function PricingPage() {
                   <p className={`text-xs mt-1.5 min-h-[32px] leading-relaxed ${theme.subtitleColor || (isDark ? 'text-slate-400' : 'text-[#667085]')}`}>
                     {plan.subtitle}
                   </p>
+
+                  {/* Offer Validity Note */}
+                  {plan.offerValidTill && (
+                    <div className={`mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black font-mono border ${
+                      isDark
+                        ? 'bg-rose-950/70 border-rose-500/40 text-rose-300'
+                        : 'bg-rose-50 border-rose-200 text-rose-700'
+                    }`}>
+                      <Zap className="w-3 h-3 text-rose-400 shrink-0" />
+                      <span>{plan.offerValidTill}</span>
+                    </div>
+                  )}
 
                   {/* 1. Credit Allowance Box (Matching Screenshot Pattern) */}
                   <div className={`mt-3.5 p-3.5 rounded-2xl border space-y-2 ${theme.creditBoxBg}`}>

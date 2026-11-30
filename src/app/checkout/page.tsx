@@ -314,7 +314,7 @@ function CheckoutContent() {
           fixedTotal: 47976,
           credits: 0,
           desc: '48-Month (2+2) high-value licence: pay for 2 years, get 2 years FREE. Includes priority generation queue, commercial agency rights & all enabled vLabs modules.',
-          intervalLabel: '2+2 Years Licence (Pay 2 Years • Get 2 Years FREE • Total 48 Months • ₹47,976)',
+          intervalLabel: '2+2 Years Licence (Pay 2 Years • Get 2 Years FREE • Total 48 Months • ₹47,976) • Offer valid till 31 Dec 2026',
         },
         vlabs_5yr: {
           name: 'Fluvia vLabs — 5 Years Licence',
