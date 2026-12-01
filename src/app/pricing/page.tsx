@@ -166,6 +166,29 @@ export default function PricingPage() {
   const [isAnnualPassModalOpen, setIsAnnualPassModalOpen] = useState(false);
   const [expandedAccordions, setExpandedAccordions] = useState<Record<string, boolean>>({});
 
+  // Auth state — used to gate the new-user-only 2+2 vLabs offer.
+  const [authStatus, setAuthStatus] = useState<'loading' | 'new' | 'existing'>('loading');
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/auth/me', { cache: 'no-store' });
+        if (!res.ok) {
+          if (!cancelled) setAuthStatus('new'); // Guests are treated as new users
+          return;
+        }
+        const data = await res.json();
+        if (!cancelled) setAuthStatus(data.isNewUser ? 'new' : 'existing');
+      } catch {
+        if (!cancelled) setAuthStatus('new');
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Auto-engage after 7 seconds for visitors who haven't seen the Annual Pass modal
   useEffect(() => {
     try {
@@ -458,6 +481,32 @@ export default function PricingPage() {
       checklistText: 'text-slate-300',
       checkIconColor: 'text-purple-400',
     },
+    vlabs_2yr: {
+      cardBg: 'bg-[#17120A]/95',
+      headerGlow: 'bg-gradient-to-b from-amber-500/30 via-amber-500/10 to-transparent',
+      cardBorder:
+        'border-2 border-amber-400 shadow-[0_0_45px_rgba(245,158,11,0.35)] ring-2 ring-amber-400/40 lg:-translate-y-2',
+      titleColor: 'text-white font-black',
+      subtitleColor: 'text-amber-200/80',
+      discountBadge: 'bg-[#ff1f66] text-white font-black shadow-[0_0_12px_rgba(255,31,102,0.5)]',
+      bestValueBadge: 'bg-gradient-to-r from-amber-400 to-yellow-300 text-black font-black shadow-[0_0_14px_rgba(245,158,11,0.5)]',
+      creditBoxBg: 'bg-[#2A200B] border border-amber-400/40',
+      creditIconColor: 'text-amber-400',
+      creditHeaderColor: 'text-white font-black',
+      creditTextColor: 'text-amber-100/90',
+      priceColor: 'text-white',
+      periodColor: 'text-slate-400',
+      ctaButton:
+        'bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-black font-black shadow-[0_0_35px_rgba(245,158,11,0.55)] hover:scale-[1.02]',
+      freeGensBoxBg: 'bg-[#2A200B]/80 border border-amber-400/30',
+      freeGensHeaderColor: 'text-amber-300 font-extrabold',
+      freeGensBadge: 'bg-amber-400 text-black font-extrabold',
+      unlimitedBoxBg: 'bg-[#2A200B]/80 border border-amber-400/30',
+      unlimitedHeaderColor: 'text-amber-300 font-extrabold',
+      unlimitedBadge: 'bg-amber-400 text-black font-extrabold',
+      checklistText: 'text-slate-300',
+      checkIconColor: 'text-amber-400',
+    },
   };
 
   // -------------------------------------------------------------------------
@@ -630,6 +679,32 @@ export default function PricingPage() {
       unlimitedBadge: 'bg-[#CCFF00] text-black font-extrabold',
       checklistText: 'text-[#17191D]',
       checkIconColor: 'text-[#10B981]',
+    },
+    vlabs_2yr: {
+      cardBg: 'bg-white',
+      headerGlow: 'bg-gradient-to-b from-amber-100/95 via-amber-50/40 to-white',
+      cardBorder:
+        'border-2 border-amber-500 shadow-xl shadow-amber-500/25 ring-2 ring-amber-500/30 lg:-translate-y-2',
+      titleColor: 'text-[#17191D]',
+      subtitleColor: 'text-[#667085]',
+      discountBadge: 'bg-[#FF1F66] text-white font-black',
+      bestValueBadge: 'bg-gradient-to-r from-amber-500 to-yellow-400 text-white font-black shadow-md',
+      creditBoxBg: 'bg-amber-50/80 border border-amber-300',
+      creditIconColor: 'text-amber-700',
+      creditHeaderColor: 'text-amber-950',
+      creditTextColor: 'text-[#667085]',
+      priceColor: 'text-[#17191D]',
+      periodColor: 'text-[#667085]',
+      ctaButton:
+        'bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:opacity-95 text-black font-black shadow-lg shadow-amber-500/30',
+      freeGensBoxBg: 'bg-amber-50/60 border border-amber-200',
+      freeGensHeaderColor: 'text-amber-950',
+      freeGensBadge: 'bg-amber-200 text-amber-950 font-extrabold border border-amber-300',
+      unlimitedBoxBg: 'bg-amber-50/60 border border-amber-200',
+      unlimitedHeaderColor: 'text-amber-950',
+      unlimitedBadge: 'bg-amber-200 text-amber-950 font-extrabold',
+      checklistText: 'text-[#17191D]',
+      checkIconColor: 'text-[#B45309]',
     },
   };
 
@@ -1375,6 +1450,8 @@ export default function PricingPage() {
   ];
 
   const visiblePlans = plansData.filter((p) => {
+    // The vLabs 2+2 offer is only available to new users (guests included).
+    if (p.id === 'vlabs_2yr' && authStatus === 'existing') return false;
     if (activeTab === 'vlabs') return p.category === 'vlabs';
     if (activeTab === 'mythology') return p.category === 'mythology';
     if (activeTab === 'openhiggs') return p.category === 'openhiggs';
@@ -1855,6 +1932,12 @@ export default function PricingPage() {
                       {plan.discountBadge && isAnnual && (
                         <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider shadow-xs ${theme.discountBadge}`}>
                           {plan.discountBadge}
+                        </span>
+                      )}
+                      {plan.id === 'vlabs_2yr' && (
+                        <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-blue-600 text-white shadow-xs animate-pulse flex items-center gap-1">
+                          <span>●</span>
+                          <span>New Users Only</span>
                         </span>
                       )}
                     </div>

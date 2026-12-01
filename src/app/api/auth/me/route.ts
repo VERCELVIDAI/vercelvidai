@@ -13,6 +13,7 @@ export async function GET() {
   const creditAccount = dbStore.getCreditAccount(current.user.id);
   const subscription = dbStore.getUserSubscription(current.user.id);
   const isEligibleFirstCoupon = dbStore.isUserEligibleForFirstCoupon(current.user.id);
+  const isNewUser = dbStore.isNewUser(current.user.id);
 
   return NextResponse.json({
     authenticated: true,
@@ -21,5 +22,6 @@ export async function GET() {
     credits: creditAccount,
     subscription,
     eligibleForFirstCoupon: isEligibleFirstCoupon,
+    isNewUser,
   });
 }

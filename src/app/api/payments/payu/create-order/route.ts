@@ -87,7 +87,6 @@ export async function POST(req: NextRequest) {
     // 1. Rate Limiting Check (protect against rapid double-clicks & PayU 60s IP lockouts)
     const clientId = getClientIdentifier(req, userId!);
     const rateLimit = checkPaymentRateLimit(clientId);
-
     if (!rateLimit.allowed) {
       logPaymentEvent({
         requestId,
@@ -114,6 +113,28 @@ export async function POST(req: NextRequest) {
           },
         }
       );
+    }
+
+    // New-user-only gate: the vLabs 2+2 (2 years free) offer is restricted to
+    // users who have never completed a purchase.
+    if (itemPlanOrPackId === 'vlabs_2yr') {
+      const newUser = userId ? dbStore.isNewUser(userId) : true;
+      if (!newUser) {
+        logPaymentEvent({
+          requestId,
+          category: 'checkout_init',
+          statusCode: 403,
+          error: 'vlabs_2yr is only available to new users',
+        });
+        return NextResponse.json(
+          {
+            error:
+              'The Fluvia vLabs 2+2 Years offer (2 years free) is available to new users only. Please choose the 1-year or 5-year licence instead.',
+            code: 'NEW_USER_ONLY',
+          },
+          { status: 403 }
+        );
+      }
     }
 
     const billingDetails = {

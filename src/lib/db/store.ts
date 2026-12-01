@@ -2262,6 +2262,24 @@ class Store {
     return true;
   }
 
+  // A "new user" has never completed any purchase: no successful PayU order,
+  // no active/renewed subscription, and no vLabs licence.
+  isNewUser(userId: string): boolean {
+    const db = this.load();
+
+    const hasSuccessfulOrder = (db.payuOrders || []).some(
+      (o) => o.userId === userId && o.status === 'success'
+    );
+    const hasActiveSubscription = (db.subscriptions || []).some(
+      (s) => s.userId === userId && s.status === 'active'
+    );
+    const hasVlabsLicence = (db.vlabsLicences || []).some(
+      (l) => l.userId === userId && l.status === 'active'
+    );
+
+    return !hasSuccessfulOrder && !hasActiveSubscription && !hasVlabsLicence;
+  }
+
   markFirstCouponSeen(userId: string): void {
     const db = this.load();
     const profile = db.profiles.find((p) => p.id === userId);
