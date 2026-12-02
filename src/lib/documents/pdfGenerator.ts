@@ -686,6 +686,59 @@ export async function generateReceiptPdf(
 
   cursorY -= sectionCardHeight + 20;
 
+  // SELLER & GST REGISTRATION DETAILS CARD (Covers GSTIN / PAN / legal entity)
+  const sellerObj =
+    invoice?.supplier || {
+      legalName: 'Fluvia Flow Technologies Private Limited',
+      registeredAddress: 'Level 4, Horizon Creative Hub, Connaught Place, New Delhi 110001',
+      state: 'Delhi',
+      gstin: '07AAAAA0000A1Z5',
+      pan: 'AAAAA0000A',
+      supportEmail: 'billing@fluviaflow.ai',
+    };
+  const sellerCardHeight = 84;
+  page.drawRectangle({
+    x: 40,
+    y: cursorY - sellerCardHeight,
+    width: width - 80,
+    height: sellerCardHeight,
+    color: colorIndigoBg,
+    borderColor: colorIndigo,
+    borderWidth: 1,
+  });
+
+  const sLineX = 52;
+  let sY = cursorY - 18;
+  page.drawText('SELLER & GST REGISTRATION DETAILS', { x: sLineX, y: sY, size: 8, font: fontBold, color: colorIndigoDark });
+  sY -= 15;
+  page.drawText(sellerObj.legalName.slice(0, 40), { x: sLineX, y: sY, size: 8.5, font: fontBold, color: colorDark });
+  sY -= 12;
+  page.drawText(`Address: ${String(sellerObj.registeredAddress).slice(0, 62)}`, {
+    x: sLineX,
+    y: sY,
+    size: 7,
+    font: fontRegular,
+    color: colorSlate,
+  });
+  sY -= 11;
+  page.drawText(`State: ${sellerObj.state} (State Code 07)  |  GSTIN: ${sellerObj.gstin || '07AAAAA0000A1Z5'}  |  PAN: ${sellerObj.pan || 'AAAAA0000A'}`, {
+    x: sLineX,
+    y: sY,
+    size: 7.5,
+    font: fontBold,
+    color: colorDark,
+  });
+  sY -= 11;
+  page.drawText(`Support / Billing Email: ${sellerObj.supportEmail || 'billing@fluviaflow.ai'}`, {
+    x: sLineX,
+    y: sY,
+    size: 7,
+    font: fontRegular,
+    color: colorSlate,
+  });
+
+  cursorY -= sellerCardHeight + 20;
+
   // CRYPTOGRAPHIC VERIFICATION CARD
   const secCardHeight = 48;
   page.drawRectangle({
