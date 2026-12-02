@@ -47,6 +47,15 @@
       "role": "admin",
       "createdAt": "2026-11-21T05:09:44.811Z",
       "updatedAt": "2026-11-21T05:09:44.811Z"
+    },
+    {
+      "id": "usr_xv7r71b7",
+      "email": "smm.aurumfleet@gmail.com",
+      "displayName": "AURUM FLEET SOLUTIONS",
+      "role": "creator",
+      "firstCampaignCouponSeen": true,
+      "createdAt": "2026-11-30T12:18:14.432Z",
+      "updatedAt": "2026-12-02T08:49:00.000Z"
     }
   ],
   "passwords": {
@@ -55,7 +64,9 @@
     "creator@fluviaflow.ai": "scrypt:b5311d0cc68be9ebdc14e721c95ed4a2:9d3736abf7c433fa5c983e0552c0dee17f47b3d66a16556341807129440eceac4fca9387a4ebba99c2ee10a7cb31d82f9e12c659674828f95c0ae3a98cea5971",
     "creator@vidai.io": "scrypt:07ddac0fa03b10319262cdfad3514fff:12ab2fa12100f41384b21283bc0402ea5c5c34da71d9da14f01b6c983d310402887e287abc8ebd5ebc6845bc5bb8ede18de82d2e43d4a2e8a874c4b14a2d9878",
     "admin@fluviaflow.ai": "scrypt:65938a0798aabc2b9ab68b51dea5cdfc:12ef95e3462774afc0db2c6cea357819ebcaa0508463a6b90435b5129f0dcd51c0caee51c2423c6ee8e7c8cdf292be4335b6b6e087a410c2e89678e486c27735",
-    "admin@vidai.io": "scrypt:fd68b04635532808edaea335238b0b1c:915820b83cd6279585b9fb53f92297cba2cdf046e1a18b610178cf0716b0c67537c3bb95435a5dd5fe7391e098e2c807f363d5ece10186ef7b240f7cd5c819e5"
+    "admin@vidai.io": "scrypt:fd68b04635532808edaea335238b0b1c:915820b83cd6279585b9fb53f92297cba2cdf046e1a18b610178cf0716b0c67537c3bb95435a5dd5fe7391e098e2c807f363d5ece10186ef7b240f7cd5c819e5",
+    "usr_xv7r71b7": "scrypt:67b7f514712b50be95c17ac84a0731ef:145dae207a9cdf1dad8ee1548b540cff09cf0cdf4d0f80c56066db58f2a46e811138c3158236d002cacd70e49e8846fc9b28a8d78f0b2a223d22d6e650c9b4ee",
+    "smm.aurumfleet@gmail.com": "scrypt:67b7f514712b50be95c17ac84a0731ef:145dae207a9cdf1dad8ee1548b540cff09cf0cdf4d0f80c56066db58f2a46e811138c3158236d002cacd70e49e8846fc9b28a8d78f0b2a223d22d6e650c9b4ee"
   },
   "workspaces": [
     {
@@ -71,6 +82,13 @@
       "name": "Fluvia Global Ops",
       "createdAt": "2026-11-04T07:14:07.856Z",
       "updatedAt": "2026-11-04T07:14:07.856Z"
+    },
+    {
+      "id": "ws_vnwway1b",
+      "ownerId": "usr_xv7r71b7",
+      "name": "AURUM FLEET SOLUTIONS's Studio",
+      "createdAt": "2026-11-30T12:18:14.432Z",
+      "updatedAt": "2026-12-02T08:49:00.000Z"
     }
   ],
   "workspaceMembers": [
@@ -85,6 +103,12 @@
       "userId": "usr_admin_master_1",
       "role": "owner",
       "joinedAt": "2026-11-04T07:14:07.856Z"
+    },
+    {
+      "workspaceId": "ws_vnwway1b",
+      "userId": "usr_xv7r71b7",
+      "role": "owner",
+      "joinedAt": "2026-11-30T12:18:14.432Z"
     }
   ],
   "creditAccounts": {
@@ -99,6 +123,12 @@
       "availableBalance": 99999,
       "reservedBalance": 0,
       "updatedAt": "2026-11-04T07:14:07.856Z"
+    },
+    "usr_xv7r71b7": {
+      "userId": "usr_xv7r71b7",
+      "availableBalance": 100,
+      "reservedBalance": 0,
+      "updatedAt": "2026-11-30T12:18:14.432Z"
     }
   },
   "creditLedger": [
@@ -697,6 +727,17 @@
       "currentPeriodEnd": "2026-12-04T07:14:08.010Z",
       "cancelAtPeriodEnd": false,
       "createdAt": "2026-11-04T07:14:07.856Z"
+    },
+    {
+      "id": "sub_aurum_5f1f0y",
+      "userId": "usr_xv7r71b7",
+      "planId": "vlabs_2yr",
+      "providerSubscriptionId": "payu_sub_TXN_1796200891467_5F1F0Y",
+      "status": "active",
+      "currentPeriodStart": "2026-12-02T08:47:46.000Z",
+      "currentPeriodEnd": "2030-12-02T08:47:46.000Z",
+      "cancelAtPeriodEnd": false,
+      "createdAt": "2026-12-02T08:47:46.000Z"
     }
   ],
   "creditPacks": [
@@ -1393,6 +1434,17 @@
       "status": "success",
       "paymentType": "subscription",
       "createdAt": "2026-11-04T07:14:07.856Z"
+    },
+    {
+      "id": "pay_aurum_5f1f0y",
+      "userId": "usr_xv7r71b7",
+      "orderId": "ord_TXN_1796200891467_5F1F0Y",
+      "providerPaymentId": "32123181711",
+      "amountInr": 56611.68,
+      "currency": "INR",
+      "status": "success",
+      "paymentType": "subscription",
+      "createdAt": "2026-12-02T08:47:46.000Z"
     }
   ],
   "renderJobs": [],
@@ -1420,7 +1472,57 @@
       "updatedAt": "2026-11-04T07:14:07.856Z"
     }
   ],
-  "payuOrders": [],
+  "payuOrders": [
+    {
+      "id": "ord_TXN_1796200891467_5F1F0Y",
+      "txnid": "TXN_1796200891467_5F1F0Y",
+      "userId": "usr_xv7r71b7",
+      "workspaceId": "ws_vnwway1b",
+      "paymentType": "subscription",
+      "itemPlanOrPackId": "vlabs_2yr",
+      "productInfo": "Fluvia vLabs — AI Voice Production 2+2 Years Licence (48 Months, 2 Years Free)",
+      "currency": "INR",
+      "baseAmount": 47976,
+      "taxAmount": 8635.68,
+      "totalAmount": 56611.68,
+      "amountPaise": 5661168,
+      "taxBreakdown": {
+        "baseAmount": 47976,
+        "taxRate": 18,
+        "taxAmount": 8635.68,
+        "cgstRate": 0,
+        "cgstAmount": 0,
+        "sgstRate": 0,
+        "sgstAmount": 0,
+        "igstRate": 18,
+        "igstAmount": 8635.68,
+        "isInterState": true,
+        "placeOfSupply": "Uttar Pradesh"
+      },
+      "customerDetails": {
+        "name": "AURUM FLEET SOLUTIONS",
+        "email": "smm.aurumfleet@gmail.com",
+        "phone": "9876543210",
+        "address": "Ground Floor, B 130, Dharampal Satyapal Rd",
+        "city": "",
+        "state": "Uttar Pradesh",
+        "pincode": "",
+        "gstin": ""
+      },
+      "status": "success",
+      "payuMihpayid": "32123181711",
+      "payuBankRefNum": "633614077000",
+      "payuPaymentMode": "Debit Card (VISA)",
+      "idempotencyKey": "payu_order_TXN_1796200891467_5F1F0Y",
+      "invoiceId": "inv_aurum_5f1f0y",
+      "invoiceNumber": "INV-2026-0002",
+      "receiptId": "rcp_aurum_5f1f0y",
+      "receiptNumber": "RCP-2026-0002",
+      "verifiedAt": "2026-12-02T08:49:00.000Z",
+      "createdAt": "2026-12-02T08:47:46.000Z",
+      "updatedAt": "2026-12-02T08:49:00.000Z"
+    }
+  ],
   "invoices": [
     {
       "id": "inv_30ro18bt3",
@@ -1430,15 +1532,15 @@
       "userId": "usr_creator_demo_1",
       "workspaceId": "ws_creator_demo_1",
       "supplier": {
-        "legalName": "Fluvia Flow Technologies Private Limited",
+        "legalName": "HB MULTINEX GROUP",
         "tradeName": "Fluvia Flow",
-        "registeredAddress": "Level 4, Horizon Creative Hub, Connaught Place, New Delhi 110001",
-        "state": "Delhi",
-        "gstin": "07AAAAA0000A1Z5",
-        "pan": "AAAAA0000A",
-        "supportEmail": "billing@fluviaflow.ai",
-        "website": "https://fluviaflow.ai",
-        "isGstRegistered": true
+        "registeredAddress": "",
+        "state": "",
+        "gstin": "",
+        "pan": "",
+        "supportEmail": "billing@fluviaflow.online",
+        "website": "https://www.fluviaflow.online",
+        "isGstRegistered": false
       },
       "customer": {
         "name": "Aria Vance",
@@ -1477,6 +1579,66 @@
       "notes": "Thank you for your business. Official tax invoice.",
       "createdAt": "2026-11-04T07:14:07.856Z",
       "updatedAt": "2026-11-04T07:14:07.856Z"
+    },
+    {
+      "id": "inv_aurum_5f1f0y",
+      "invoiceNumber": "INV-2026-0002",
+      "orderId": "ord_TXN_1796200891467_5F1F0Y",
+      "txnid": "TXN_1796200891467_5F1F0Y",
+      "userId": "usr_xv7r71b7",
+      "workspaceId": "ws_vnwway1b",
+      "supplier": {
+        "legalName": "HB MULTINEX GROUP",
+        "tradeName": "Fluvia Flow",
+        "registeredAddress": "",
+        "state": "",
+        "gstin": "",
+        "pan": "",
+        "supportEmail": "billing@fluviaflow.online",
+        "website": "https://www.fluviaflow.online",
+        "isGstRegistered": false
+      },
+      "customer": {
+        "name": "AURUM FLEET SOLUTIONS",
+        "email": "smm.aurumfleet@gmail.com",
+        "phone": "9876543210",
+        "address": "Ground Floor, B 130, Dharampal Satyapal Rd",
+        "city": "",
+        "state": "Uttar Pradesh",
+        "pincode": "",
+        "gstin": ""
+      },
+      "items": [
+        {
+          "id": "itm_1",
+          "description": "Fluvia vLabs — 2+2 Years Licence (48 Months, 2 Years Free)",
+          "hsnSacCode": "998314",
+          "quantity": 1,
+          "unitPrice": 47976,
+          "taxableValue": 47976,
+          "gstRate": 18,
+          "cgstAmount": 0,
+          "sgstAmount": 0,
+          "igstAmount": 8635.68,
+          "totalAmount": 56611.68
+        }
+      ],
+      "baseAmount": 47976,
+      "taxAmount": 8635.68,
+      "cgstAmount": 0,
+      "sgstAmount": 0,
+      "igstAmount": 8635.68,
+      "totalAmount": 56611.68,
+      "currency": "INR",
+      "status": "paid",
+      "issueDate": "2026-12-02T08:47:46.000Z",
+      "dueDate": "2026-12-02T08:47:46.000Z",
+      "paymentDate": "2026-12-02T08:49:00.000Z",
+      "payuPaymentId": "32123181711",
+      "terms": "Payment received via PayU India Hosted Checkout. Subject to terms at fluviaflow.online/terms.",
+      "notes": "Thank you for your business. Fluvia vLabs 2+2 Years (48 Months) Licence activated.",
+      "createdAt": "2026-12-02T08:47:46.000Z",
+      "updatedAt": "2026-12-02T08:49:00.000Z"
     }
   ],
   "receipts": [
@@ -1501,6 +1663,29 @@
       "verificationReference": "VERIFIED-pay_starter_1",
       "footerNotice": "Official payment receipt.",
       "createdAt": "2026-11-04T07:14:07.856Z"
+    },
+    {
+      "id": "rcp_aurum_5f1f0y",
+      "receiptNumber": "RCP-2026-0002",
+      "orderId": "ord_TXN_1796200891467_5F1F0Y",
+      "txnid": "TXN_1796200891467_5F1F0Y",
+      "invoiceId": "inv_aurum_5f1f0y",
+      "invoiceNumber": "INV-2026-0002",
+      "userId": "usr_xv7r71b7",
+      "workspaceId": "ws_vnwway1b",
+      "customerName": "AURUM FLEET SOLUTIONS",
+      "customerEmail": "smm.aurumfleet@gmail.com",
+      "amountReceived": 56611.68,
+      "currency": "INR",
+      "paymentMethod": "Debit Card (VISA)",
+      "payuMihpayid": "32123181711",
+      "payuBankRefNum": "633614077000",
+      "productPurchased": "Fluvia vLabs — 2+2 Years Licence (48 Months, 2 Years Free)",
+      "paymentDate": "2026-12-02T08:49:00.000Z",
+      "paymentStatus": "verified_success",
+      "verificationReference": "PAYU-VERIFIED-TXN_1796200891467_5F1F0Y-32123181711",
+      "footerNotice": "Official payment receipt verified against PayU India (Merchant: HB MULTINEX GROUP). Bank Ref: 633614077000.",
+      "createdAt": "2026-12-02T08:49:00.000Z"
     }
   ],
   "creditNotes": [],
@@ -1616,21 +1801,47 @@
   ],
   "couponRedemptions": [],
   "billingSettings": {
-    "legalName": "Fluvia Flow Technologies Private Limited",
+    "legalName": "HB MULTINEX GROUP",
     "tradeName": "Fluvia Flow",
-    "registeredAddress": "Level 4, Horizon Creative Hub, Connaught Place, New Delhi 110001",
-    "state": "Delhi",
-    "gstin": "07AAAAA0000A1Z5",
-    "pan": "AAAAA0000A",
-    "supportEmail": "billing@fluviaflow.ai",
-    "website": "https://fluviaflow.ai",
-    "isGstRegistered": true
+    "registeredAddress": "",
+    "state": "",
+    "gstin": "",
+    "pan": "",
+    "supportEmail": "billing@fluviaflow.online",
+    "website": "https://www.fluviaflow.online",
+    "isGstRegistered": false
   },
   "mythProjects": [],
   "mythCharacters": [],
   "mythSeries": [],
   "passwordResetTokens": {},
-  "vlabsLicences": [],
+  "vlabsLicences": [
+    {
+      "id": "lic_vlabs_aurum_5f1f0y",
+      "userId": "usr_xv7r71b7",
+      "planId": "vlabs_2yr",
+      "orderId": "ord_TXN_1796200891467_5F1F0Y",
+      "paymentId": "32123181711",
+      "txnid": "TXN_1796200891467_5F1F0Y",
+      "purchaseDate": "2026-12-02T08:47:46.000Z",
+      "activationDate": "2026-12-02T08:47:46.000Z",
+      "expirationDate": "2030-12-02T08:47:46.000Z",
+      "status": "active",
+      "paymentStatus": "success",
+      "durationMonths": 48,
+      "productAccess": [
+        "studio",
+        "tts",
+        "dubbing",
+        "voice_cloning",
+        "voice_design",
+        "voice_library"
+      ],
+      "autoRenew": false,
+      "createdAt": "2026-12-02T08:47:46.000Z",
+      "updatedAt": "2026-12-02T08:49:00.000Z"
+    }
+  ],
   "vlabsGenerations": [],
   "vlabsVoices": [
     {

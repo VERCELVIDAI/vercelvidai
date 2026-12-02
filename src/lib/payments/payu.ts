@@ -717,10 +717,6 @@ export async function verifyPaymentWithPayU(txnid: string): Promise<PayUVerifica
   const config = getPayUConfig();
   const order = dbStore.getPayUOrderByTxnid(txnid);
 
-  if (!order) {
-    return { verified: false, status: 'failure', message: 'Order not found in merchant database.' };
-  }
-
   // Hash for verify_payment: sha512(key|command|var1|salt)
   const command = 'verify_payment';
   const hashSequence = `${config.merchantKey}|${command}|${txnid}|${config.merchantSalt}`;
@@ -785,7 +781,7 @@ export async function verifyPaymentWithPayU(txnid: string): Promise<PayUVerifica
   }
 
   // Fallback check: If order was already completed or verified locally via verified response hash
-  if (order.status === 'success') {
+  if (order?.status === 'success') {
     return {
       verified: true,
       status: 'success',
@@ -799,8 +795,10 @@ export async function verifyPaymentWithPayU(txnid: string): Promise<PayUVerifica
 
   return {
     verified: false,
-    status: order.status === 'pending' ? 'pending' : 'failure',
-    message: 'Could not verify transaction with PayU upstream service.',
+    status: order?.status === 'pending' ? 'pending' : 'failure',
+    message: order
+      ? 'Could not verify transaction with PayU upstream service.'
+      : 'Order not found in merchant database.',
   };
 }
 
@@ -832,9 +830,94 @@ export async function fulfillPayUPayment(
   params: FulfillPayUOrderParams
 ): Promise<FulfillmentResult> {
   const config = getPayUConfig();
-  const order =
+  let order =
     (params.txnid ? dbStore.getPayUOrderByTxnid(params.txnid) : undefined) ||
     (params.orderId ? dbStore.getPayUOrderById(params.orderId) : undefined);
+
+  // Serverless container resilience: if the payment callback/verify hit a different
+  // container than create-order, reconstruct the order from verified PayU payload.
+  if (!order && params.payuPayload) {
+    if (!params.skipHashCheckIfAlreadyVerified) {
+      const isHashValid = verifyPayUResponseHash(params.payuPayload, config.merchantSalt);
+      if (!isHashValid) {
+        throw new Error('PayU response hash verification failed. Security mismatch.');
+      }
+    }
+
+    const payuStatus = (params.payuPayload.status || '').toLowerCase();
+    if (payuStatus !== 'success') {
+      throw new Error(`PayU transaction was not successful (status: ${payuStatus || 'unknown'})`);
+    }
+
+    const resolvedTxnid = params.txnid || params.payuPayload.txnid;
+    if (!resolvedTxnid) {
+      throw new Error('Missing transaction ID in PayU payload.');
+    }
+
+    const rawEmail = (params.payuPayload.email || '').trim().toLowerCase();
+    const rawUserId = (params.payuPayload.udf2 || '').trim();
+    const rawWorkspaceId = (params.payuPayload.udf5 || '').trim();
+    const paymentType: 'subscription' | 'credit_pack' =
+      params.payuPayload.udf3 === 'credit_pack' ? 'credit_pack' : 'subscription';
+    const itemPlanOrPackId = (params.payuPayload.udf4 || '').trim() || 'plan_creator';
+
+    let profile =
+      (rawUserId ? dbStore.getProfileById(rawUserId) : undefined) ||
+      (rawEmail ? dbStore.getProfileByEmail(rawEmail) : undefined);
+
+    if (!profile) {
+      const rehydrated = dbStore.rehydrateFromSession({
+        userId: rawUserId || `usr_${crypto.randomBytes(4).toString('hex')}`,
+        email: rawEmail || `${rawUserId || 'creator'}@fluviaflow.online`,
+        role: 'creator',
+        workspaceId: rawWorkspaceId || undefined,
+      });
+      profile = rehydrated.profile;
+    }
+
+    const workspace = dbStore.ensureUserWorkspace(profile.id, profile.displayName);
+    const totalAmount = parseFloat(params.payuPayload.amount || params.payuPayload.amt || '0');
+    const baseAmount = Math.round((totalAmount / 1.18) * 100) / 100;
+    const taxAmount = Math.round((totalAmount - baseAmount) * 100) / 100;
+    const taxBreakdown = calculateGstBreakdown(baseAmount, params.payuPayload.state);
+    // Align taxBreakdown totals with exact charged amount
+    taxBreakdown.taxAmount = taxAmount;
+    if (taxBreakdown.isInterState) {
+      taxBreakdown.igstAmount = taxAmount;
+    } else {
+      taxBreakdown.cgstAmount = Math.round((taxAmount / 2) * 100) / 100;
+      taxBreakdown.sgstAmount = Math.round((taxAmount - taxBreakdown.cgstAmount) * 100) / 100;
+    }
+
+    const fallbackProductInfo =
+      params.payuPayload.productinfo ||
+      (itemPlanOrPackId === 'vlabs_2yr'
+        ? 'Fluvia vLabs — AI Voice Production 2+2 Years Licence (48 Months, 2 Years Free)'
+        : 'Fluvia Flow Order');
+
+    order = dbStore.createPayUOrder({
+      txnid: resolvedTxnid,
+      userId: profile.id,
+      workspaceId: rawWorkspaceId || workspace.id,
+      paymentType,
+      itemPlanOrPackId,
+      productInfo: fallbackProductInfo,
+      currency: 'INR',
+      baseAmount,
+      taxAmount,
+      totalAmount,
+      amountPaise: Math.round(totalAmount * 100),
+      taxBreakdown,
+      customerDetails: {
+        name: profile.displayName || params.payuPayload.firstname || 'Creator',
+        email: rawEmail || profile.email,
+        phone: params.payuPayload.phone || '9999999999',
+        state: params.payuPayload.state || 'Delhi',
+      },
+      status: 'created',
+      idempotencyKey: `payu_order_${resolvedTxnid}`,
+    });
+  }
 
   if (!order) {
     throw new Error(`Order with transaction ID ${params.txnid || params.orderId} not found.`);
@@ -916,23 +999,35 @@ export async function fulfillPayUPayment(
     const plan = dbStore.getPlans().find((p) => p.id === order.itemPlanOrPackId);
     creditsAwarded = plan ? plan.creditsPerPeriod : 1500;
 
-    dbStore.addCredits(
-      order.userId,
-      creditsAwarded,
-      'subscription_grant',
-      order.id,
-      `payu_sub_grant_${order.txnid}`,
-      {
-        planId: order.itemPlanOrPackId,
-        billingInterval: plan?.billingInterval || 'month',
-        txnid: order.txnid,
-      }
-    );
+    if (creditsAwarded > 0) {
+      dbStore.addCredits(
+        order.userId,
+        creditsAwarded,
+        'subscription_grant',
+        order.id,
+        `payu_sub_grant_${order.txnid}`,
+        {
+          planId: order.itemPlanOrPackId,
+          billingInterval: plan?.billingInterval || 'month',
+          txnid: order.txnid,
+        }
+      );
+    }
 
     // Update or activate user subscription
     const isAnnual = order.productInfo.includes('Annual');
-    const periodDays = isAnnual ? 365 : 30;
-    const periodEnd = new Date(Date.now() + periodDays * 24 * 60 * 60 * 1000).toISOString();
+    let periodEndDate = new Date();
+    if (order.itemPlanOrPackId === 'vlabs_1yr') {
+      periodEndDate.setMonth(periodEndDate.getMonth() + 12);
+    } else if (order.itemPlanOrPackId === 'vlabs_2yr') {
+      periodEndDate.setMonth(periodEndDate.getMonth() + 48);
+    } else if (order.itemPlanOrPackId === 'vlabs_5yr') {
+      periodEndDate.setMonth(periodEndDate.getMonth() + 60);
+    } else {
+      const periodDays = isAnnual ? 365 : 30;
+      periodEndDate = new Date(Date.now() + periodDays * 24 * 60 * 60 * 1000);
+    }
+    const periodEnd = periodEndDate.toISOString();
 
     const existingSub = dbStore.getUserSubscription(order.userId).subscription;
     if (existingSub) {

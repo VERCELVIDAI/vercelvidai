@@ -80,15 +80,18 @@ export default function InvoiceDetailPage({ params }: { params: { id: string } }
   const isPending = invoice.status === 'pending';
 
   const supplier = invoice.supplier || {
-    legalName: 'Fluvia Flow Technologies Private Limited',
+    legalName: 'HB MULTINEX GROUP',
     tradeName: 'Fluvia Flow',
-    registeredAddress: 'Level 4, Horizon Creative Hub, Connaught Place, New Delhi 110001',
-    state: 'Delhi',
-    gstin: '07AAAAA0000A1Z5',
-    pan: 'AAAAA0000A',
-    supportEmail: 'billing@fluviaflow.ai',
-    website: 'https://fluviaflow.ai',
+    registeredAddress: '',
+    state: '',
+    gstin: '',
+    pan: '',
+    supportEmail: 'billing@fluviaflow.online',
+    website: 'https://www.fluviaflow.online',
   };
+
+  const validSupplierGstin = supplier.gstin && supplier.gstin !== '07AAAAA0000A1Z5' ? supplier.gstin : '';
+  const validSupplierPan = supplier.pan && supplier.pan !== 'AAAAA0000A' ? supplier.pan : '';
 
   const customer = invoice.customer || {
     name: invoice.customerName || user.displayName || 'Fluvia Flow Creator',
@@ -105,7 +108,9 @@ export default function InvoiceDetailPage({ params }: { params: { id: string } }
   const totalAmount = invoice.totalAmount || (taxableAmount + taxAmount);
 
   // Determine CGST + SGST vs IGST
-  const isIntraState = !customer.state || customer.state.toLowerCase() === supplier.state.toLowerCase();
+  const isIntraState =
+    !(invoice.igstAmount && invoice.igstAmount > 0) &&
+    (!customer.state || (supplier.state && customer.state.toLowerCase() === supplier.state.toLowerCase()));
   const cgst = isIntraState ? taxAmount / 2 : 0;
   const sgst = isIntraState ? taxAmount / 2 : 0;
   const igst = !isIntraState ? taxAmount : 0;
@@ -185,15 +190,19 @@ export default function InvoiceDetailPage({ params }: { params: { id: string } }
                     Creative Generative Platform • Digital Tax Invoicing
                   </p>
                   <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-[#667085]">
-                    <span className="font-mono bg-white/70 px-2 py-0.5 rounded-md border border-[#E5E7EB] font-semibold text-[#17191D]">
-                      GSTIN: {supplier.gstin || '07AAAAA0000A1Z5'}
-                    </span>
+                    {validSupplierGstin && (
+                      <span className="font-mono bg-white/70 px-2 py-0.5 rounded-md border border-[#E5E7EB] font-semibold text-[#17191D]">
+                        GSTIN: {validSupplierGstin}
+                      </span>
+                    )}
                     <span className="font-mono bg-white/70 px-2 py-0.5 rounded-md border border-[#E5E7EB] text-[#667085]">
                       SAC: 998314
                     </span>
-                    <span className="font-mono bg-white/70 px-2 py-0.5 rounded-md border border-[#E5E7EB] text-[#667085]">
-                      PAN: {supplier.pan || 'AAAAA0000A'}
-                    </span>
+                    {validSupplierPan && (
+                      <span className="font-mono bg-white/70 px-2 py-0.5 rounded-md border border-[#E5E7EB] text-[#667085]">
+                        PAN: {validSupplierPan}
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -241,16 +250,22 @@ export default function InvoiceDetailPage({ params }: { params: { id: string } }
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#5145CD] flex items-center gap-1">
                       <Building className="w-3.5 h-3.5" />
-                      <span>Billed By (Supplier)</span>
+                      <span>Billed By (Merchant / Supplier)</span>
                     </span>
-                    <span className="text-[10px] font-mono text-[#667085]">ORIGIN: {supplier.state || 'DELHI'}</span>
+                    {supplier.state && (
+                      <span className="text-[10px] font-mono text-[#667085]">ORIGIN: {supplier.state}</span>
+                    )}
                   </div>
                   <p className="text-sm font-bold text-[#17191D]">{supplier.legalName}</p>
-                  <p className="text-[#667085] leading-relaxed">{supplier.registeredAddress}</p>
+                  {supplier.registeredAddress && (
+                    <p className="text-[#667085] leading-relaxed">{supplier.registeredAddress}</p>
+                  )}
                   <div className="pt-1 space-y-0.5 text-[#667085]">
-                    <p>State: <strong className="text-[#17191D]">{supplier.state} (Code 07)</strong></p>
+                    {supplier.state && (
+                      <p>State: <strong className="text-[#17191D]">{supplier.state}</strong></p>
+                    )}
                     <p>Email: <strong className="text-[#17191D]">{supplier.supportEmail}</strong></p>
-                    <p>Website: <strong className="text-[#5145CD]">{supplier.website || 'fluviaflow.ai'}</strong></p>
+                    <p>Website: <strong className="text-[#5145CD]">{supplier.website || 'fluviaflow.online'}</strong></p>
                   </div>
                 </div>
 

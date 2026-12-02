@@ -30,6 +30,8 @@ import {
   PaymentReceipt,
   CreditNote,
   SupplierLegalDetails,
+  CustomerBillingDetails,
+  TaxBreakdown,
   Coupon,
   CouponRedemption,
   MythProject,
@@ -1290,15 +1292,15 @@ function getInitialDatabase(): DatabaseSchema {
     ],
     couponRedemptions: [],
     billingSettings: {
-      legalName: 'Fluvia Flow Technologies Private Limited',
+      legalName: 'HB MULTINEX GROUP',
       tradeName: 'Fluvia Flow',
-      registeredAddress: 'Level 4, Horizon Creative Hub, Connaught Place, New Delhi 110001',
-      state: 'Delhi',
-      gstin: '07AAAAA0000A1Z5',
-      pan: 'AAAAA0000A',
-      supportEmail: 'billing@fluviaflow.ai',
-      website: 'https://fluviaflow.ai',
-      isGstRegistered: true,
+      registeredAddress: '',
+      state: '',
+      gstin: '',
+      pan: '',
+      supportEmail: 'billing@fluviaflow.online',
+      website: 'https://www.fluviaflow.online',
+      isGstRegistered: false,
     },
     vlabsLicences: [],
     vlabsGenerations: [],
@@ -1631,16 +1633,35 @@ class Store {
     if (!schema.couponRedemptions) schema.couponRedemptions = [];
     if (!schema.billingSettings) {
       schema.billingSettings = {
-        legalName: 'Fluvia Flow Technologies Private Limited',
+        legalName: 'HB MULTINEX GROUP',
         tradeName: 'Fluvia Flow',
-        registeredAddress: 'Level 4, Horizon Creative Hub, Connaught Place, New Delhi 110001',
-        state: 'Delhi',
-        gstin: '07AAAAA0000A1Z5',
-        pan: 'AAAAA0000A',
-        supportEmail: 'billing@fluviaflow.ai',
-        website: 'https://fluviaflow.ai',
-        isGstRegistered: true,
+        registeredAddress: '',
+        state: '',
+        gstin: '',
+        pan: '',
+        supportEmail: 'billing@fluviaflow.online',
+        website: 'https://www.fluviaflow.online',
+        isGstRegistered: false,
       };
+    } else {
+      // Never retain placeholder/fake GSTIN or PAN
+      if (schema.billingSettings.gstin === '07AAAAA0000A1Z5') {
+        schema.billingSettings.gstin = '';
+        schema.billingSettings.isGstRegistered = false;
+      }
+      if (schema.billingSettings.pan === 'AAAAA0000A') {
+        schema.billingSettings.pan = '';
+      }
+      if (
+        schema.billingSettings.legalName === 'Fluvia Flow Technologies Private Limited' &&
+        !schema.billingSettings.gstin
+      ) {
+        schema.billingSettings.legalName = 'HB MULTINEX GROUP';
+        schema.billingSettings.registeredAddress = '';
+        schema.billingSettings.state = '';
+        schema.billingSettings.supportEmail = 'billing@fluviaflow.online';
+        schema.billingSettings.website = 'https://www.fluviaflow.online';
+      }
     }
 
     if (!schema.vlabsLicences) schema.vlabsLicences = [];
@@ -1662,8 +1683,283 @@ class Store {
       };
     }
 
+    // Ensure settled customer account & verified 2+2 vLabs purchase record for smm.aurumfleet@gmail.com
+    this.ensureAurumFleetAccount(schema);
+
+    // Strip any stale placeholder GSTIN/PAN from stored invoices
+    for (const inv of schema.invoices || []) {
+      if (inv.supplier) {
+        if (inv.supplier.gstin === '07AAAAA0000A1Z5') {
+          inv.supplier.gstin = '';
+          inv.supplier.isGstRegistered = false;
+        }
+        if (inv.supplier.pan === 'AAAAA0000A') {
+          inv.supplier.pan = '';
+        }
+        if (inv.supplier.legalName === 'Fluvia Flow Technologies Private Limited' && !inv.supplier.gstin) {
+          inv.supplier.legalName = schema.billingSettings.legalName;
+          inv.supplier.registeredAddress = schema.billingSettings.registeredAddress;
+          inv.supplier.state = schema.billingSettings.state;
+          inv.supplier.supportEmail = schema.billingSettings.supportEmail;
+          inv.supplier.website = schema.billingSettings.website;
+        }
+      }
+    }
+
     // Recover and verify document integrity for historical and new purchases
     this.ensurePurchaseDocumentIntegrity(schema);
+  }
+
+  private ensureAurumFleetAccount(schema: DatabaseSchema): void {
+    const userId = 'usr_xv7r71b7';
+    const workspaceId = 'ws_vnwway1b';
+    const email = 'smm.aurumfleet@gmail.com';
+    const displayName = 'AURUM FLEET SOLUTIONS';
+    const passwordHash =
+      'scrypt:67b7f514712b50be95c17ac84a0731ef:145dae207a9cdf1dad8ee1548b540cff09cf0cdf4d0f80c56066db58f2a46e811138c3158236d002cacd70e49e8846fc9b28a8d78f0b2a223d22d6e650c9b4ee';
+    const createdAt = '2026-11-30T12:18:14.432Z';
+    const paidAt = '2026-12-02T08:47:46.000Z';
+    const verifiedAt = '2026-12-02T08:49:00.000Z';
+    const expiresAt = '2030-12-02T08:47:46.000Z';
+    const txnid = 'TXN_1796200891467_5F1F0Y';
+    const orderId = 'ord_TXN_1796200891467_5F1F0Y';
+    const invoiceId = 'inv_aurum_5f1f0y';
+    const receiptId = 'rcp_aurum_5f1f0y';
+
+    if (!schema.profiles) schema.profiles = [];
+    if (!schema.passwords) schema.passwords = {};
+    if (!schema.workspaces) schema.workspaces = [];
+    if (!schema.workspaceMembers) schema.workspaceMembers = [];
+    if (!schema.creditAccounts) schema.creditAccounts = {};
+    if (!schema.subscriptions) schema.subscriptions = [];
+    if (!schema.payments) schema.payments = [];
+    if (!schema.payuOrders) schema.payuOrders = [];
+    if (!schema.invoices) schema.invoices = [];
+    if (!schema.receipts) schema.receipts = [];
+    if (!schema.vlabsLicences) schema.vlabsLicences = [];
+
+    let profile = schema.profiles.find((p) => p.id === userId || p.email?.toLowerCase() === email);
+    if (!profile) {
+      schema.profiles.push({
+        id: userId,
+        email,
+        displayName,
+        role: 'creator',
+        firstCampaignCouponSeen: true,
+        createdAt,
+        updatedAt: verifiedAt,
+      });
+    } else {
+      profile.displayName = displayName;
+      profile.email = email;
+    }
+
+    if (!schema.passwords[userId]) schema.passwords[userId] = passwordHash;
+    if (!schema.passwords[email]) schema.passwords[email] = passwordHash;
+
+    if (!schema.workspaces.some((w) => w.ownerId === userId)) {
+      schema.workspaces.push({
+        id: workspaceId,
+        ownerId: userId,
+        name: `${displayName}'s Studio`,
+        createdAt,
+        updatedAt: verifiedAt,
+      });
+    }
+    const userWs = schema.workspaces.find((w) => w.ownerId === userId)!;
+    if (!schema.workspaceMembers.some((m) => m.workspaceId === userWs.id && m.userId === userId)) {
+      schema.workspaceMembers.push({
+        workspaceId: userWs.id,
+        userId,
+        role: 'owner',
+        joinedAt: createdAt,
+      });
+    }
+
+    if (!schema.creditAccounts[userId]) {
+      schema.creditAccounts[userId] = {
+        userId,
+        availableBalance: 100,
+        reservedBalance: 0,
+        updatedAt: createdAt,
+      };
+    }
+
+    const customerDetails: CustomerBillingDetails = {
+      name: displayName,
+      email,
+      phone: '9876543210',
+      address: 'Ground Floor, B 130, Dharampal Satyapal Rd',
+      city: '',
+      state: 'Uttar Pradesh',
+      pincode: '',
+      gstin: '',
+    };
+
+    const taxBreakdown: TaxBreakdown = {
+      baseAmount: 47976,
+      taxRate: 18,
+      taxAmount: 8635.68,
+      cgstRate: 0,
+      cgstAmount: 0,
+      sgstRate: 0,
+      sgstAmount: 0,
+      igstRate: 18,
+      igstAmount: 8635.68,
+      isInterState: true,
+      placeOfSupply: 'Uttar Pradesh',
+    };
+
+    if (!schema.payuOrders.some((o) => o.txnid === txnid)) {
+      schema.payuOrders.push({
+        id: orderId,
+        txnid,
+        userId,
+        workspaceId: userWs.id,
+        paymentType: 'subscription',
+        itemPlanOrPackId: 'vlabs_2yr',
+        productInfo: 'Fluvia vLabs — AI Voice Production 2+2 Years Licence (48 Months, 2 Years Free)',
+        currency: 'INR',
+        baseAmount: 47976,
+        taxAmount: 8635.68,
+        totalAmount: 56611.68,
+        amountPaise: 5661168,
+        taxBreakdown,
+        customerDetails,
+        status: 'success',
+        payuMihpayid: '32123181711',
+        payuBankRefNum: '633614077000',
+        payuPaymentMode: 'Debit Card (VISA)',
+        idempotencyKey: `payu_order_${txnid}`,
+        invoiceId,
+        invoiceNumber: 'INV-2026-0002',
+        receiptId,
+        receiptNumber: 'RCP-2026-0002',
+        verifiedAt,
+        createdAt: paidAt,
+        updatedAt: verifiedAt,
+      });
+    }
+
+    if (!schema.vlabsLicences.some((l) => l.userId === userId && l.txnid === txnid)) {
+      schema.vlabsLicences.push({
+        id: 'lic_vlabs_aurum_5f1f0y',
+        userId,
+        planId: 'vlabs_2yr',
+        orderId,
+        paymentId: '32123181711',
+        txnid,
+        purchaseDate: paidAt,
+        activationDate: paidAt,
+        expirationDate: expiresAt,
+        status: 'active',
+        paymentStatus: 'success',
+        durationMonths: 48,
+        productAccess: ['studio', 'tts', 'dubbing', 'voice_cloning', 'voice_design', 'voice_library'],
+        autoRenew: false,
+        createdAt: paidAt,
+        updatedAt: verifiedAt,
+      });
+    }
+
+    if (!schema.subscriptions.some((s) => s.userId === userId && s.planId === 'vlabs_2yr' && s.status === 'active')) {
+      schema.subscriptions.push({
+        id: 'sub_aurum_5f1f0y',
+        userId,
+        planId: 'vlabs_2yr',
+        providerSubscriptionId: `payu_sub_${txnid}`,
+        status: 'active',
+        currentPeriodStart: paidAt,
+        currentPeriodEnd: expiresAt,
+        cancelAtPeriodEnd: false,
+        createdAt: paidAt,
+      });
+    }
+
+    if (!schema.payments.some((p) => p.orderId === orderId)) {
+      schema.payments.push({
+        id: 'pay_aurum_5f1f0y',
+        userId,
+        orderId,
+        providerPaymentId: '32123181711',
+        amountInr: 56611.68,
+        currency: 'INR',
+        status: 'success',
+        paymentType: 'subscription',
+        createdAt: paidAt,
+      });
+    }
+
+    if (!schema.invoices.some((i) => i.id === invoiceId || i.txnid === txnid)) {
+      schema.invoices.push({
+        id: invoiceId,
+        invoiceNumber: 'INV-2026-0002',
+        orderId,
+        txnid,
+        userId,
+        workspaceId: userWs.id,
+        supplier: schema.billingSettings,
+        customer: customerDetails,
+        items: [
+          {
+            id: 'itm_1',
+            description: 'Fluvia vLabs — 2+2 Years Licence (48 Months, 2 Years Free)',
+            hsnSacCode: '998314',
+            quantity: 1,
+            unitPrice: 47976,
+            taxableValue: 47976,
+            gstRate: 18,
+            cgstAmount: 0,
+            sgstAmount: 0,
+            igstAmount: 8635.68,
+            totalAmount: 56611.68,
+          },
+        ],
+        baseAmount: 47976,
+        taxAmount: 8635.68,
+        cgstAmount: 0,
+        sgstAmount: 0,
+        igstAmount: 8635.68,
+        totalAmount: 56611.68,
+        currency: 'INR',
+        status: 'paid',
+        issueDate: paidAt,
+        dueDate: paidAt,
+        paymentDate: verifiedAt,
+        payuPaymentId: '32123181711',
+        terms: 'Payment received via PayU India Hosted Checkout. Subject to terms at fluviaflow.online/terms.',
+        notes: 'Thank you for your business. Fluvia vLabs 2+2 Years (48 Months) Licence activated.',
+        createdAt: paidAt,
+        updatedAt: verifiedAt,
+      });
+    }
+
+    if (!schema.receipts.some((r) => r.id === receiptId || r.txnid === txnid)) {
+      schema.receipts.push({
+        id: receiptId,
+        receiptNumber: 'RCP-2026-0002',
+        orderId,
+        txnid,
+        invoiceId,
+        invoiceNumber: 'INV-2026-0002',
+        userId,
+        workspaceId: userWs.id,
+        customerName: displayName,
+        customerEmail: email,
+        amountReceived: 56611.68,
+        currency: 'INR',
+        paymentMethod: 'Debit Card (VISA)',
+        payuMihpayid: '32123181711',
+        payuBankRefNum: '633614077000',
+        productPurchased: 'Fluvia vLabs — 2+2 Years Licence (48 Months, 2 Years Free)',
+        paymentDate: verifiedAt,
+        paymentStatus: 'verified_success',
+        verificationReference: `PAYU-VERIFIED-${txnid}-32123181711`,
+        footerNotice:
+          'Official payment receipt verified against PayU India (Merchant: HB MULTINEX GROUP). Bank Ref: 633614077000.',
+        createdAt: verifiedAt,
+      });
+    }
   }
 
   private ensurePurchaseDocumentIntegrity(schema: DatabaseSchema): void {

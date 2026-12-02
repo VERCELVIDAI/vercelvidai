@@ -336,7 +336,9 @@ export default function DashboardPage() {
                   <div className="flex items-center justify-between">
                     <h3 className="font-extrabold text-base text-white">Fluvia vLabs</h3>
                     <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500/40">
-                      Pro Audio
+                      {data?.vlabsLicence?.status === 'active'
+                        ? `Active (${data.vlabsLicence.durationMonths || 48}m)`
+                        : 'Pro Audio'}
                     </span>
                   </div>
                   <p className="mt-1.5 text-xs text-slate-300 leading-relaxed">

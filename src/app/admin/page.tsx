@@ -1289,7 +1289,7 @@ export default function AdminConsolePage() {
                         value={billingConfig.gstin || ''}
                         onChange={(e) => setBillingConfig({ ...billingConfig, gstin: e.target.value.toUpperCase() })}
                         className="w-full glass-input rounded-xl px-3.5 py-2 text-white font-mono font-bold"
-                        placeholder="07AAAAA0000A1Z5"
+                        placeholder="Enter 15-char GSTIN (optional)"
                         maxLength={15}
                       />
                     </div>
@@ -1300,7 +1300,7 @@ export default function AdminConsolePage() {
                         value={billingConfig.pan || ''}
                         onChange={(e) => setBillingConfig({ ...billingConfig, pan: e.target.value.toUpperCase() })}
                         className="w-full glass-input rounded-xl px-3.5 py-2 text-white font-mono font-bold"
-                        placeholder="AAAAA0000A"
+                        placeholder="Enter 10-char PAN (optional)"
                         maxLength={10}
                       />
                     </div>

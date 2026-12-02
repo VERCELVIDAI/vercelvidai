@@ -53,10 +53,12 @@ export async function POST(req: NextRequest) {
       if (status !== 'pending') {
         dbStore.cancelCouponRedemption(txnid);
       }
-      dbStore.updatePayUOrder(txnid, {
-        status: status === 'pending' ? 'pending' : 'failed',
-        payuError: payload.error_Message || `Webhook notified status: ${status}`,
-      });
+      if (dbStore.getPayUOrderByTxnid(txnid)) {
+        dbStore.updatePayUOrder(txnid, {
+          status: status === 'pending' ? 'pending' : 'failed',
+          payuError: payload.error_Message || `Webhook notified status: ${status}`,
+        });
+      }
     }
 
     return NextResponse.json({ status: 'ok' });

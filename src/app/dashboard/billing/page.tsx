@@ -112,7 +112,7 @@ export default function BillingOverviewPage() {
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-mono uppercase text-[#5145CD] bg-[#EEF2FF] px-2.5 py-0.5 rounded-full border border-[#5145CD]/20 font-bold">
-                  Active Workspace Plan
+                  {plan?.id?.startsWith('vlabs_') ? 'Active vLabs Licence' : 'Active Workspace Plan'}
                 </span>
                 <span className="text-xs text-emerald-700 font-semibold flex items-center gap-1">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
@@ -120,10 +120,11 @@ export default function BillingOverviewPage() {
                 </span>
               </div>
               <h2 className="text-xl sm:text-2xl font-bold text-[#17191D]">
-                {plan?.name || 'Fluvia Pro Plan'}
+                {plan?.name || 'Free Explorer'}
               </h2>
               <p className="text-xs text-[#667085] max-w-xl">
-                Priority GPU queue, 4K rendering, Gemini Omni 1.1 Flash Engine, and ElevenLabs voice synchronization.
+                {plan?.description ||
+                  'Priority GPU queue, 4K rendering, Gemini Omni 1.1 Flash Engine, and ElevenLabs voice synchronization.'}
               </p>
             </div>
 
@@ -131,16 +132,22 @@ export default function BillingOverviewPage() {
               <div className="text-left sm:text-right">
                 <div className="text-xs text-[#667085]">Plan Price</div>
                 <div className="text-xl font-bold text-[#17191D] font-mono">
-                  ₹{plan?.priceInr || 2499}
-                  <span className="text-xs text-[#667085] font-normal"> / mo</span>
+                  ₹{(plan?.priceInr ?? 0).toLocaleString('en-IN')}
+                  <span className="text-xs text-[#667085] font-normal">
+                    {plan?.id === 'vlabs_2yr'
+                      ? ' / 48 mo (2+2 yrs)'
+                      : plan?.id?.startsWith('vlabs_')
+                      ? ` / ${plan.id === 'vlabs_5yr' ? '5 yrs' : '1 yr'}`
+                      : ' / mo'}
+                  </span>
                 </div>
               </div>
 
               <Link
-                href="/pricing"
+                href={plan?.id?.startsWith('vlabs_') ? '/vlabs/studio' : '/pricing'}
                 className="px-4 py-2.5 bg-[#5145CD] hover:bg-[#4338CA] text-white rounded-xl text-xs font-semibold shadow-xs transition-all cursor-pointer"
               >
-                Change Plan
+                {plan?.id?.startsWith('vlabs_') ? 'Open vLabs Studio' : 'Change Plan'}
               </Link>
             </div>
           </div>

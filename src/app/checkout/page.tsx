@@ -748,7 +748,7 @@ function CheckoutContent() {
                   value={customerGstin}
                   onChange={(e) => setCustomerGstin(e.target.value.toUpperCase())}
                   className="w-full bg-white rounded-xl px-3.5 py-2.5 text-xs text-[#17191D] border border-[#E5E7EB] focus:outline-none focus:border-[#5145CD] focus:ring-2 focus:ring-[#5145CD]/20 font-mono placeholder:text-[#667085]/60"
-                  placeholder="e.g. 07AAAAA0000A1Z5"
+                  placeholder="Enter 15-digit GSTIN (optional)"
                   maxLength={15}
                 />
                 <p className="mt-1 text-[11px] text-[#667085]">

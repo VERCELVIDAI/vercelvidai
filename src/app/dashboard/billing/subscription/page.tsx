@@ -95,22 +95,37 @@ export default function SubscriptionManagementPage() {
             <div className="flex flex-col sm:flex-row justify-between items-start gap-4 pb-6 border-b border-[#E5E7EB]">
               <div>
                 <span className="text-[10px] font-mono uppercase text-[#5145CD] bg-[#EEF2FF] px-2.5 py-0.5 rounded-full border border-[#5145CD]/20 font-semibold">
-                  Active Subscription
+                  {subscription?.status === 'active' ? 'Active Subscription' : 'No Active Paid Plan'}
                 </span>
                 <h2 className="text-2xl font-bold text-[#17191D] mt-2">
-                  {plan?.name || 'Studio Creator Plan'}
+                  {plan?.name || 'Free Explorer'}
                 </h2>
                 <p className="text-xs text-[#667085] mt-1">
-                  1,500 creative credits replenished each billing cycle.
+                  {plan?.description ||
+                    (plan?.creditsPerPeriod
+                      ? `${plan.creditsPerPeriod.toLocaleString()} creative credits replenished each billing cycle.`
+                      : 'Upgrade anytime to unlock studio tools and commercial production rights.')}
                 </p>
               </div>
 
               <div className="sm:text-right">
                 <div className="text-2xl font-bold text-[#5145CD] font-mono">
-                  INR {plan?.priceInr || 2499}
-                  <span className="text-xs text-[#667085] font-normal"> / month</span>
+                  INR {(plan?.priceInr ?? 0).toLocaleString('en-IN')}
+                  <span className="text-xs text-[#667085] font-normal">
+                    {plan?.id === 'vlabs_2yr'
+                      ? ' / 48 months (2+2 yrs)'
+                      : plan?.id === 'vlabs_5yr'
+                      ? ' / 60 months'
+                      : plan?.id === 'vlabs_1yr'
+                      ? ' / 12 months'
+                      : ' / month'}
+                  </span>
                 </div>
-                <p className="text-[11px] text-[#667085] mt-0.5">All standard platform features included</p>
+                <p className="text-[11px] text-[#667085] mt-0.5">
+                  {plan?.id?.startsWith('vlabs_')
+                    ? 'Full Fluvia vLabs AI Voice & Dubbing Studio access'
+                    : 'All standard platform features included'}
+                </p>
               </div>
             </div>
 
@@ -118,36 +133,46 @@ export default function SubscriptionManagementPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div className="p-4 rounded-xl bg-[#F7F8FA] border border-[#E5E7EB] space-y-2">
                 <span className="text-[10px] uppercase font-mono font-bold text-[#667085]">Plan Entitlements</span>
-                <div className="flex items-center gap-2 text-[#17191D]">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Maximum 1080p Full HD Video Rendering</span>
-                </div>
-                <div className="flex items-center gap-2 text-[#17191D]">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Zero Watermarks on Exported Media</span>
-                </div>
-                <div className="flex items-center gap-2 text-[#17191D]">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Runway Gen-3, Luma Ray & Flux Pro Access</span>
-                </div>
-                <div className="flex items-center gap-2 text-[#17191D]">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Priority Cloud Rendering Queue</span>
-                </div>
+                {(plan?.features && plan.features.length > 0
+                  ? plan.features.slice(0, 5)
+                  : [
+                      'Maximum 1080p Full HD Video Rendering',
+                      'Zero Watermarks on Exported Media',
+                      'Runway Gen-3, Luma Ray & Flux Pro Access',
+                      'Priority Cloud Rendering Queue',
+                    ]
+                ).map((feat: string, idx: number) => (
+                  <div key={idx} className="flex items-center gap-2 text-[#17191D]">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span>{feat}</span>
+                  </div>
+                ))}
               </div>
 
               <div className="p-4 rounded-xl bg-[#F7F8FA] border border-[#E5E7EB] space-y-2">
                 <span className="text-[10px] uppercase font-mono font-bold text-[#667085]">Billing Cycle & Payment</span>
                 <div className="flex justify-between text-[#17191D]">
                   <span className="text-[#667085]">Billing Interval:</span>
-                  <strong>Monthly</strong>
+                  <strong>
+                    {plan?.id === 'vlabs_2yr'
+                      ? '48 Months (2+2 Years Free)'
+                      : plan?.id === 'vlabs_5yr'
+                      ? '60 Months (5 Years)'
+                      : plan?.id === 'vlabs_1yr'
+                      ? '12 Months (1 Year)'
+                      : plan?.billingInterval === 'year'
+                      ? 'Annual'
+                      : 'Monthly'}
+                  </strong>
                 </div>
                 <div className="flex justify-between text-[#17191D]">
                   <span className="text-[#667085]">Payment Gateway:</span>
                   <span className="font-semibold">PayU India</span>
                 </div>
                 <div className="flex justify-between text-[#17191D]">
-                  <span className="text-[#667085]">Next Renewal Date:</span>
+                  <span className="text-[#667085]">
+                    {plan?.id?.startsWith('vlabs_') ? 'Licence Valid Until:' : 'Next Renewal Date:'}
+                  </span>
                   <span className="text-[#5145CD] font-mono font-semibold">
                     {subscription?.currentPeriodEnd
                       ? new Date(subscription.currentPeriodEnd).toLocaleDateString('en-IN', { dateStyle: 'medium' })

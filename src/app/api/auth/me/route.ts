@@ -12,6 +12,7 @@ export async function GET() {
 
   const creditAccount = dbStore.getCreditAccount(current.user.id);
   const subscription = dbStore.getUserSubscription(current.user.id);
+  const vlabsLicence = dbStore.getUserVlabsLicence(current.user.id);
   const isEligibleFirstCoupon = dbStore.isUserEligibleForFirstCoupon(current.user.id);
   const isNewUser = dbStore.isNewUser(current.user.id);
 
@@ -21,6 +22,7 @@ export async function GET() {
     workspace: current.workspace,
     credits: creditAccount,
     subscription,
+    vlabsLicence,
     eligibleForFirstCoupon: isEligibleFirstCoupon,
     isNewUser,
   });

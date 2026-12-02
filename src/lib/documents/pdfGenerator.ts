@@ -187,9 +187,11 @@ export async function generateInvoicePdf(invoice: Invoice): Promise<Uint8Array> 
 
   // Meta 3: Place of Supply
   const supplierObj = invoice.supplier || {
-    legalName: 'Fluvia Flow Technologies Private Limited',
-    registeredAddress: 'Level 4, Horizon Creative Hub, Connaught Place, New Delhi 110001',
-    state: 'Delhi',
+    legalName: 'HB MULTINEX GROUP',
+    registeredAddress: '',
+    state: '',
+    gstin: '',
+    pan: '',
     supportEmail: 'billing@fluviaflow.online',
   };
   const customerObj = invoice.customer || {
@@ -199,7 +201,12 @@ export async function generateInvoicePdf(invoice: Invoice): Promise<Uint8Array> 
     address: 'Registered SaaS Creator Account',
   };
 
-  const placeOfSupply = customerObj.state || supplierObj.state || 'Delhi (07)';
+  const validSupplierGstin =
+    supplierObj.gstin && supplierObj.gstin !== '07AAAAA0000A1Z5' ? String(supplierObj.gstin).trim() : '';
+  const validSupplierPan =
+    supplierObj.pan && supplierObj.pan !== 'AAAAA0000A' ? String(supplierObj.pan).trim() : '';
+
+  const placeOfSupply = customerObj.state || supplierObj.state || 'India';
   page.drawText('PLACE OF SUPPLY', { x: 40 + metaColWidth * 2 + 12, y: metaYLabel, size: 7, font: fontBold, color: colorLightSlate });
   page.drawText(placeOfSupply.slice(0, 18), { x: 40 + metaColWidth * 2 + 12, y: metaYVal, size: 8.5, font: fontBold, color: colorDark });
 
@@ -225,17 +232,26 @@ export async function generateInvoicePdf(invoice: Invoice): Promise<Uint8Array> 
   });
 
   let supY = cursorY - 14;
-  page.drawText('ISSUED BY (SUPPLIER)', { x: 52, y: supY, size: 7.5, font: fontBold, color: colorIndigo });
+  page.drawText('ISSUED BY (MERCHANT / SUPPLIER)', { x: 52, y: supY, size: 7.5, font: fontBold, color: colorIndigo });
   supY -= 13;
-  page.drawText(supplierObj.legalName.slice(0, 36), { x: 52, y: supY, size: 9, font: fontBold, color: colorDark });
+  page.drawText((supplierObj.legalName || 'HB MULTINEX GROUP').slice(0, 36), { x: 52, y: supY, size: 9, font: fontBold, color: colorDark });
+  if (supplierObj.registeredAddress) {
+    supY -= 11;
+    page.drawText(supplierObj.registeredAddress.slice(0, 48), { x: 52, y: supY, size: 7.5, font: fontRegular, color: colorSlate });
+  }
+  if (supplierObj.state) {
+    supY -= 11;
+    page.drawText(`State: ${supplierObj.state}`, { x: 52, y: supY, size: 7.5, font: fontRegular, color: colorSlate });
+  }
+  if (validSupplierGstin || validSupplierPan) {
+    const regParts: string[] = [];
+    if (validSupplierGstin) regParts.push(`GSTIN: ${validSupplierGstin}`);
+    if (validSupplierPan) regParts.push(`PAN: ${validSupplierPan}`);
+    supY -= 11;
+    page.drawText(regParts.join(' | '), { x: 52, y: supY, size: 7.5, font: fontBold, color: colorDark });
+  }
   supY -= 11;
-  page.drawText(supplierObj.registeredAddress.slice(0, 48), { x: 52, y: supY, size: 7.5, font: fontRegular, color: colorSlate });
-  supY -= 11;
-  page.drawText(`State: ${supplierObj.state} (State Code 07)`, { x: 52, y: supY, size: 7.5, font: fontRegular, color: colorSlate });
-  supY -= 11;
-  page.drawText(`GSTIN: ${supplierObj.gstin || '07AAAAA0000A1Z5'} | PAN: ${supplierObj.pan || 'AAAAA0000A'}`, { x: 52, y: supY, size: 7.5, font: fontBold, color: colorDark });
-  supY -= 11;
-  page.drawText(`Support: ${supplierObj.supportEmail}`, { x: 52, y: supY, size: 7.5, font: fontRegular, color: colorSlate });
+  page.drawText(`Support: ${supplierObj.supportEmail || 'billing@fluviaflow.online'}`, { x: 52, y: supY, size: 7.5, font: fontRegular, color: colorSlate });
 
   // Right Card: Customer Box
   const custX = 40 + cardWidth + 16;
@@ -382,7 +398,9 @@ export async function generateInvoicePdf(invoice: Invoice): Promise<Uint8Array> 
   drawRightText(page, `INR ${safeBase.toFixed(2)}`, valRight, sumY, fontRegular, 7.5, colorDark);
   sumY -= 13;
 
-  const isIntraStateTax = !customerObj.state || customerObj.state.toLowerCase() === supplierObj.state.toLowerCase();
+  const isIntraStateTax =
+    !(invoice.igstAmount && invoice.igstAmount > 0) &&
+    (!customerObj.state || (supplierObj.state && customerObj.state.toLowerCase() === supplierObj.state.toLowerCase()));
   if (hasTaxes) {
     if (isIntraStateTax) {
       page.drawText('Central GST (CGST @ 9%):', { x: labelX, y: sumY, size: 7.5, font: fontRegular, color: colorSlate });
@@ -686,16 +704,21 @@ export async function generateReceiptPdf(
 
   cursorY -= sectionCardHeight + 20;
 
-  // SELLER & GST REGISTRATION DETAILS CARD (Covers GSTIN / PAN / legal entity)
+  // SELLER DETAILS CARD (No placeholder GSTIN/PAN unless explicitly configured)
   const sellerObj =
     invoice?.supplier || {
-      legalName: 'Fluvia Flow Technologies Private Limited',
-      registeredAddress: 'Level 4, Horizon Creative Hub, Connaught Place, New Delhi 110001',
-      state: 'Delhi',
-      gstin: '07AAAAA0000A1Z5',
-      pan: 'AAAAA0000A',
-      supportEmail: 'billing@fluviaflow.ai',
+      legalName: 'HB MULTINEX GROUP',
+      registeredAddress: '',
+      state: '',
+      gstin: '',
+      pan: '',
+      supportEmail: 'billing@fluviaflow.online',
     };
+  const validSellerGstin =
+    sellerObj.gstin && sellerObj.gstin !== '07AAAAA0000A1Z5' ? String(sellerObj.gstin).trim() : '';
+  const validSellerPan =
+    sellerObj.pan && sellerObj.pan !== 'AAAAA0000A' ? String(sellerObj.pan).trim() : '';
+
   const sellerCardHeight = 84;
   page.drawRectangle({
     x: 40,
@@ -709,27 +732,35 @@ export async function generateReceiptPdf(
 
   const sLineX = 52;
   let sY = cursorY - 18;
-  page.drawText('SELLER & GST REGISTRATION DETAILS', { x: sLineX, y: sY, size: 8, font: fontBold, color: colorIndigoDark });
+  page.drawText('MERCHANT & BILLING DETAILS', { x: sLineX, y: sY, size: 8, font: fontBold, color: colorIndigoDark });
   sY -= 15;
-  page.drawText(sellerObj.legalName.slice(0, 40), { x: sLineX, y: sY, size: 8.5, font: fontBold, color: colorDark });
+  page.drawText((sellerObj.legalName || 'HB MULTINEX GROUP').slice(0, 48), { x: sLineX, y: sY, size: 8.5, font: fontBold, color: colorDark });
+  if (sellerObj.registeredAddress) {
+    sY -= 12;
+    page.drawText(`Address: ${String(sellerObj.registeredAddress).slice(0, 62)}`, {
+      x: sLineX,
+      y: sY,
+      size: 7,
+      font: fontRegular,
+      color: colorSlate,
+    });
+  }
+  const sellerRegParts: string[] = [];
+  if (sellerObj.state) sellerRegParts.push(`State: ${sellerObj.state}`);
+  if (validSellerGstin) sellerRegParts.push(`GSTIN: ${validSellerGstin}`);
+  if (validSellerPan) sellerRegParts.push(`PAN: ${validSellerPan}`);
+  if (sellerRegParts.length > 0) {
+    sY -= 12;
+    page.drawText(sellerRegParts.join('  |  '), {
+      x: sLineX,
+      y: sY,
+      size: 7.5,
+      font: fontBold,
+      color: colorDark,
+    });
+  }
   sY -= 12;
-  page.drawText(`Address: ${String(sellerObj.registeredAddress).slice(0, 62)}`, {
-    x: sLineX,
-    y: sY,
-    size: 7,
-    font: fontRegular,
-    color: colorSlate,
-  });
-  sY -= 11;
-  page.drawText(`State: ${sellerObj.state} (State Code 07)  |  GSTIN: ${sellerObj.gstin || '07AAAAA0000A1Z5'}  |  PAN: ${sellerObj.pan || 'AAAAA0000A'}`, {
-    x: sLineX,
-    y: sY,
-    size: 7.5,
-    font: fontBold,
-    color: colorDark,
-  });
-  sY -= 11;
-  page.drawText(`Support / Billing Email: ${sellerObj.supportEmail || 'billing@fluviaflow.ai'}`, {
+  page.drawText(`Support / Billing Email: ${sellerObj.supportEmail || 'billing@fluviaflow.online'}`, {
     x: sLineX,
     y: sY,
     size: 7,
